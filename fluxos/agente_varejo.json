@@ -1,0 +1,50 @@
+﻿{
+  "created": "1765802534044",
+  "updated": "1765802534044",
+  "name": "agente_varejo",
+  "description": "",
+  "tags": [],
+  "pieces": [
+    "@activepieces/piece-webhook"
+  ],
+  "template": {
+    "displayName": "agente_varejo",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Capturar Webhook",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "propertySettings": {
+          "authType": {
+            "type": "MANUAL"
+          },
+          "authFields": {
+            "type": "MANUAL",
+            "schema": {}
+          },
+          "liveMarkdown": {
+            "type": "MANUAL"
+          },
+          "syncMarkdown": {
+            "type": "MANUAL"
+          },
+          "testMarkdown": {
+            "type": "MANUAL"
+          }
+        },
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "0.1.25",
+        "input": {
+          "authType": "none",
+          "authFields": {}
+        },
+        "sampleData": {},
+        "triggerName": "catch_webhook"
+      }
+    },
+    "valid": true,
+    "schemaVersion": "8"
+  },
+  "blogUrl": ""
+}

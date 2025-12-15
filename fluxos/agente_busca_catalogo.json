@@ -1,0 +1,1195 @@
+﻿{
+  "created": "1765802529895",
+  "updated": "1765802529895",
+  "name": "agente_busca_catalogo",
+  "description": "",
+  "tags": [],
+  "pieces": [
+    "@activepieces/piece-webhook",
+    "@activepieces/piece-data-mapper",
+    "@activepieces/piece-http",
+    "@activepieces/piece-agent"
+  ],
+  "template": {
+    "displayName": "agente_busca_catalogo",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Capturar Webhook",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "propertySettings": {
+          "authType": {
+            "type": "MANUAL"
+          },
+          "authFields": {
+            "type": "MANUAL",
+            "schema": {}
+          },
+          "liveMarkdown": {
+            "type": "MANUAL"
+          },
+          "syncMarkdown": {
+            "type": "MANUAL"
+          },
+          "testMarkdown": {
+            "type": "MANUAL"
+          }
+        },
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "~0.1.25",
+        "input": {
+          "authType": "none",
+          "authFields": {}
+        },
+        "sampleData": {},
+        "triggerName": "catch_webhook"
+      },
+      "nextAction": {
+        "name": "step_1",
+        "type": "PIECE",
+        "valid": true,
+        "settings": {
+          "input": {
+            "mapping": {
+              "data": "{\"id_oraculo\": \"01992f13-3eb9-72ec-a320-45f81b1f5882\", \"api_key_oraculo\": \"ct1NnJCP2INU0POzY728U67fOWEWceuWxx11Oe8Gs7PrRrmUUTF4b2cNtQ9sNwD7\"}"
+            }
+          },
+          "pieceName": "@activepieces/piece-data-mapper",
+          "actionName": "advanced_mapping",
+          "sampleData": {},
+          "pieceVersion": "~0.3.11",
+          "propertySettings": {
+            "mapping": {
+              "type": "MANUAL"
+            }
+          },
+          "errorHandlingOptions": {
+            "retryOnFailure": {
+              "value": false
+            },
+            "continueOnFailure": {
+              "value": false
+            }
+          }
+        },
+        "nextAction": {
+          "name": "step_2",
+          "skip": false,
+          "type": "CODE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "json_bruto": "{{step_1['data']}}"
+            },
+            "sampleData": {},
+            "sourceCode": {
+              "code": "// Essa linha define a entrada. NÃO APAGUE.\nexport const code = async (inputs) => {\n\n    // 1. Pegamos o dado que veio dos Inputs (Key: json_bruto)\n    // Lembre-se de configurar a Key 'json_bruto' no painel à esquerda!\n    const rawData = inputs.json_bruto;\n\n    // 2. Fazemos o parse (transforma texto em JSON)\n    const parsed = JSON.parse(rawData);\n\n    // 3. O que você retorna aqui é o que vai para o próximo passo\n    return parsed;\n};",
+              "packageJson": "{}"
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_3",
+            "skip": false,
+            "type": "PIECE",
+            "valid": true,
+            "settings": {
+              "input": {
+                "url": "https://api.oraculo.moda/oraculo/api/configurations/{{step_2['id_oraculo']}}",
+                "body": {},
+                "method": "GET",
+                "headers": {
+                  "Accept": "application/json",
+                  "apikey": "{{step_2['api_key_oraculo']}}"
+                },
+                "authType": "NONE",
+                "stopFlow": false,
+                "body_type": "none",
+                "use_proxy": false,
+                "authFields": {},
+                "failureMode": "continue_none",
+                "queryParams": {},
+                "proxy_settings": {},
+                "response_is_binary": false
+              },
+              "pieceName": "@activepieces/piece-http",
+              "actionName": "send_request",
+              "sampleData": {},
+              "pieceVersion": "~0.9.5",
+              "propertySettings": {
+                "url": {
+                  "type": "MANUAL"
+                },
+                "body": {
+                  "type": "MANUAL",
+                  "schema": {}
+                },
+                "method": {
+                  "type": "MANUAL"
+                },
+                "headers": {
+                  "type": "MANUAL"
+                },
+                "timeout": {
+                  "type": "MANUAL"
+                },
+                "authType": {
+                  "type": "MANUAL"
+                },
+                "stopFlow": {
+                  "type": "MANUAL"
+                },
+                "body_type": {
+                  "type": "MANUAL"
+                },
+                "use_proxy": {
+                  "type": "MANUAL"
+                },
+                "authFields": {
+                  "type": "MANUAL",
+                  "schema": {}
+                },
+                "failureMode": {
+                  "type": "MANUAL"
+                },
+                "queryParams": {
+                  "type": "MANUAL"
+                },
+                "proxy_settings": {
+                  "type": "MANUAL",
+                  "schema": {}
+                },
+                "response_is_binary": {
+                  "type": "MANUAL"
+                }
+              },
+              "errorHandlingOptions": {
+                "retryOnFailure": {
+                  "value": false
+                },
+                "continueOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_4",
+              "skip": false,
+              "type": "PIECE",
+              "valid": true,
+              "settings": {
+                "input": {
+                  "url": "https://api.meuvesti.com/api/appcompras/configs/{{step_3['body']['company_id']}}",
+                  "body": {},
+                  "method": "GET",
+                  "headers": {},
+                  "authType": "NONE",
+                  "stopFlow": false,
+                  "body_type": "none",
+                  "use_proxy": false,
+                  "authFields": {},
+                  "failureMode": "continue_none",
+                  "queryParams": {},
+                  "proxy_settings": {},
+                  "response_is_binary": false
+                },
+                "pieceName": "@activepieces/piece-http",
+                "actionName": "send_request",
+                "sampleData": {},
+                "pieceVersion": "~0.9.5",
+                "propertySettings": {
+                  "url": {
+                    "type": "MANUAL"
+                  },
+                  "body": {
+                    "type": "MANUAL",
+                    "schema": {}
+                  },
+                  "method": {
+                    "type": "DYNAMIC"
+                  },
+                  "headers": {
+                    "type": "MANUAL"
+                  },
+                  "timeout": {
+                    "type": "MANUAL"
+                  },
+                  "authType": {
+                    "type": "MANUAL"
+                  },
+                  "stopFlow": {
+                    "type": "MANUAL"
+                  },
+                  "body_type": {
+                    "type": "MANUAL"
+                  },
+                  "use_proxy": {
+                    "type": "MANUAL"
+                  },
+                  "authFields": {
+                    "type": "MANUAL",
+                    "schema": {}
+                  },
+                  "failureMode": {
+                    "type": "MANUAL"
+                  },
+                  "queryParams": {
+                    "type": "MANUAL"
+                  },
+                  "proxy_settings": {
+                    "type": "MANUAL",
+                    "schema": {}
+                  },
+                  "response_is_binary": {
+                    "type": "MANUAL"
+                  }
+                },
+                "errorHandlingOptions": {
+                  "retryOnFailure": {
+                    "value": false
+                  },
+                  "continueOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_5",
+                "skip": false,
+                "type": "ROUTER",
+                "valid": true,
+                "children": [
+                  {
+                    "name": "step_7",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "settings": {
+                      "input": {
+                        "url": "https://api.ycloud.com/v2/whatsapp/inboundMessages/{{trigger['body'][0]['body']['wamid']}}/typingIndicator",
+                        "body": {},
+                        "method": "POST",
+                        "headers": {
+                          "accept": "application/json",
+                          "X-API-Key": "{{trigger['body'][0]['body']['apikey_ycloud']}}",
+                          "content-type": "application/json"
+                        },
+                        "authType": "NONE",
+                        "stopFlow": false,
+                        "body_type": "none",
+                        "use_proxy": false,
+                        "authFields": {},
+                        "failureMode": "continue_none",
+                        "queryParams": {},
+                        "proxy_settings": {},
+                        "response_is_binary": false
+                      },
+                      "pieceName": "@activepieces/piece-http",
+                      "actionName": "send_request",
+                      "sampleData": {},
+                      "pieceVersion": "~0.9.5",
+                      "propertySettings": {
+                        "url": {
+                          "type": "MANUAL"
+                        },
+                        "body": {
+                          "type": "MANUAL",
+                          "schema": {}
+                        },
+                        "method": {
+                          "type": "MANUAL"
+                        },
+                        "headers": {
+                          "type": "MANUAL"
+                        },
+                        "timeout": {
+                          "type": "MANUAL"
+                        },
+                        "authType": {
+                          "type": "MANUAL"
+                        },
+                        "stopFlow": {
+                          "type": "MANUAL"
+                        },
+                        "body_type": {
+                          "type": "MANUAL"
+                        },
+                        "use_proxy": {
+                          "type": "MANUAL"
+                        },
+                        "authFields": {
+                          "type": "MANUAL",
+                          "schema": {}
+                        },
+                        "failureMode": {
+                          "type": "MANUAL"
+                        },
+                        "queryParams": {
+                          "type": "MANUAL"
+                        },
+                        "proxy_settings": {
+                          "type": "MANUAL",
+                          "schema": {}
+                        },
+                        "response_is_binary": {
+                          "type": "MANUAL"
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_8",
+                      "skip": false,
+                      "type": "PIECE",
+                      "valid": true,
+                      "settings": {
+                        "input": {
+                          "url": "https://api.oraculo.moda/oraculo/api/configurations/{{trigger['body'][0]['body']['id_oraculo']}}/prompt/catalogo",
+                          "body": {},
+                          "method": "GET",
+                          "headers": {
+                            "apikey": "{{trigger['body'][0]['body']['api_key_oraculo']}}"
+                          },
+                          "authType": "NONE",
+                          "stopFlow": false,
+                          "body_type": "none",
+                          "use_proxy": false,
+                          "authFields": {},
+                          "failureMode": "continue_none",
+                          "queryParams": {},
+                          "proxy_settings": {},
+                          "response_is_binary": false
+                        },
+                        "pieceName": "@activepieces/piece-http",
+                        "actionName": "send_request",
+                        "sampleData": {},
+                        "pieceVersion": "~0.9.5",
+                        "propertySettings": {
+                          "url": {
+                            "type": "MANUAL"
+                          },
+                          "body": {
+                            "type": "MANUAL",
+                            "schema": {}
+                          },
+                          "method": {
+                            "type": "MANUAL"
+                          },
+                          "headers": {
+                            "type": "MANUAL"
+                          },
+                          "timeout": {
+                            "type": "MANUAL"
+                          },
+                          "authType": {
+                            "type": "MANUAL"
+                          },
+                          "stopFlow": {
+                            "type": "MANUAL"
+                          },
+                          "body_type": {
+                            "type": "MANUAL"
+                          },
+                          "use_proxy": {
+                            "type": "MANUAL"
+                          },
+                          "authFields": {
+                            "type": "MANUAL",
+                            "schema": {}
+                          },
+                          "failureMode": {
+                            "type": "MANUAL"
+                          },
+                          "queryParams": {
+                            "type": "MANUAL"
+                          },
+                          "proxy_settings": {
+                            "type": "MANUAL",
+                            "schema": {}
+                          },
+                          "response_is_binary": {
+                            "type": "MANUAL"
+                          }
+                        },
+                        "errorHandlingOptions": {
+                          "retryOnFailure": {
+                            "value": false
+                          },
+                          "continueOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "nextAction": {
+                        "name": "step_9",
+                        "skip": false,
+                        "type": "PIECE",
+                        "valid": true,
+                        "settings": {
+                          "input": {
+                            "url": "https://integracao.meuvesti.com/api/v1/categories/company/{{trigger['body'][0]['body']['company_id']}}",
+                            "body": {},
+                            "method": "GET",
+                            "headers": {
+                              "App": "integracao",
+                              "Accept": "application/json",
+                              "apikey": "{{trigger['body'][0]['body']['apikey_vesti']}}"
+                            },
+                            "authType": "NONE",
+                            "stopFlow": false,
+                            "body_type": "none",
+                            "use_proxy": false,
+                            "authFields": {},
+                            "failureMode": "continue_none",
+                            "queryParams": {},
+                            "proxy_settings": {},
+                            "response_is_binary": false
+                          },
+                          "pieceName": "@activepieces/piece-http",
+                          "actionName": "send_request",
+                          "sampleData": {},
+                          "pieceVersion": "~0.9.5",
+                          "propertySettings": {
+                            "url": {
+                              "type": "MANUAL"
+                            },
+                            "body": {
+                              "type": "MANUAL",
+                              "schema": {}
+                            },
+                            "method": {
+                              "type": "MANUAL"
+                            },
+                            "headers": {
+                              "type": "MANUAL"
+                            },
+                            "timeout": {
+                              "type": "MANUAL"
+                            },
+                            "authType": {
+                              "type": "MANUAL"
+                            },
+                            "stopFlow": {
+                              "type": "MANUAL"
+                            },
+                            "body_type": {
+                              "type": "MANUAL"
+                            },
+                            "use_proxy": {
+                              "type": "MANUAL"
+                            },
+                            "authFields": {
+                              "type": "MANUAL",
+                              "schema": {}
+                            },
+                            "failureMode": {
+                              "type": "MANUAL"
+                            },
+                            "queryParams": {
+                              "type": "MANUAL"
+                            },
+                            "proxy_settings": {
+                              "type": "MANUAL",
+                              "schema": {}
+                            },
+                            "response_is_binary": {
+                              "type": "MANUAL"
+                            }
+                          },
+                          "errorHandlingOptions": {
+                            "retryOnFailure": {
+                              "value": false
+                            },
+                            "continueOnFailure": {
+                              "value": false
+                            }
+                          }
+                        },
+                        "nextAction": {
+                          "name": "step_10",
+                          "skip": false,
+                          "type": "CODE",
+                          "valid": true,
+                          "settings": {
+                            "input": {
+                              "dados_api": "{{step_9['body']['response']}}"
+                            },
+                            "sampleData": {},
+                            "sourceCode": {
+                              "code": "export const code = async (inputs) => {\n    // 1. Recebe os dados (Certifique-se que a Key nos Parameters é 'dados_api')\n    const data = inputs.dados_api;\n\n    // Trava de segurança\n    if (!data || !Array.isArray(data)) {\n        return { lista_texto: \"\", total: 0 };\n    }\n\n    // 2. Sua função recursiva (Mantida original)\n    function extractNames(items) {\n        let names = [];\n\n        for (const item of items) {\n            // Adiciona o nome e faz um .trim() para limpar espaços extras nas pontas\n            if (item.name) {\n                names.push(item.name.trim());\n            }\n\n            // Mergulha nos filhos\n            if (item.children && item.children.length > 0) {\n                names = names.concat(extractNames(item.children));\n            }\n        }\n\n        return names;\n    }\n\n    // 3. Executa a extração da lista bruta\n    const listaBruta = extractNames(data);\n    \n    // --- AQUI ESTÁ A MÁGICA PARA A I.A. ---\n    \n    // Passo A: Remove nomes duplicados (Ex: evita ter 10x \"BÁSICA\")\n    const listaUnica = [...new Set(listaBruta)];\n\n    // Passo B: Junta tudo numa string separada por vírgula\n    const textoFinal = listaUnica.join(\", \");\n\n    // 4. Retorna\n    return {\n        // Use esta variável no prompt do seu Agente:\n        lista_texto: textoFinal,\n        \n        // Mantivemos o array original caso precise dele para outra coisa\n        nomes_unicos: listaUnica,\n        total_encontrado: listaUnica.length\n    };\n};",
+                              "packageJson": "{}"
+                            },
+                            "errorHandlingOptions": {
+                              "retryOnFailure": {
+                                "value": false
+                              },
+                              "continueOnFailure": {
+                                "value": false
+                              }
+                            }
+                          },
+                          "nextAction": {
+                            "name": "step_23",
+                            "skip": false,
+                            "type": "CODE",
+                            "valid": true,
+                            "settings": {
+                              "input": {
+                                "base_url": "https://apivesti.vesti.mobi/appmarca/v2/size-filters/company",
+                                "company_id": "{{trigger['body'][0]['body']['company_id']}}"
+                              },
+                              "sampleData": {},
+                              "sourceCode": {
+                                "code": "const axios = require('axios');\n\nexport const code = async (inputs) => {\n    // 1. Recebe os inputs configurados\n    const { company_id, token, base_url } = inputs;\n    \n    // Limpa a URL base e monta o endpoint final\n    const urlClean = base_url ? base_url.replace(/\\/$/, \"\") : \"\"; \n    const urlFinal = `${urlClean}/${company_id}/catalogue`;\n\n    console.log(`Iniciando paginação em: ${urlFinal}`);\n\n    let todosOsItens = [];\n    let page = 1;\n    let continuarBuscando = true;\n\n    // --- LOOP DE PAGINAÇÃO ---\n    while (continuarBuscando) {\n        console.log(`Buscando página ${page}...`);\n\n        try {\n            const response = await axios.get(urlFinal, {\n                headers: { \n                    'Authorization': `Bearer ${token}`,\n                    'Content-Type': 'application/json'\n                },\n                params: {\n                    perpage: 1000, // Pede o máximo permitido\n                    page: page\n                }\n            });\n\n            const body = response.data;\n\n            // --- DETECÇÃO INTELIGENTE DA LISTA ---\n            // A API pode retornar { data: [...] }, { items: [...] } ou direto [...]\n            // Essa lógica procura onde está a lista real.\n            let listaAtual = [];\n            \n            if (Array.isArray(body)) {\n                listaAtual = body;\n            } else if (body.data && Array.isArray(body.data)) {\n                listaAtual = body.data;\n            } else if (body.response && Array.isArray(body.response)) {\n                listaAtual = body.response;\n            } else if (body.items && Array.isArray(body.items)) {\n                listaAtual = body.items;\n            } else {\n                // Se não achou lista, mas deu sucesso, talvez a página esteja vazia ou formato mudou\n                console.log(\"Aviso: Nenhum array encontrado na resposta. Estrutura recebida:\", Object.keys(body));\n                continuarBuscando = false;\n                break;\n            }\n\n            // --- PROCESSA OS DADOS ---\n            if (listaAtual.length > 0) {\n                todosOsItens = todosOsItens.concat(listaAtual);\n                console.log(`Página ${page}: ${listaAtual.length} itens encontrados.`);\n\n                // Se vier menos que 1000 itens, significa que é a última página\n                if (listaAtual.length < 1000) {\n                    continuarBuscando = false;\n                } else {\n                    page++;\n                }\n            } else {\n                // Lista vazia = fim da paginação\n                continuarBuscando = false;\n            }\n\n        } catch (error) {\n            // Se der erro 404, geralmente significa que as páginas acabaram\n            if (error.response && error.response.status === 404) {\n                console.log(\"Página 404 encontrada (fim).\");\n                continuarBuscando = false;\n            } else {\n                // Se for outro erro (autenticação, servidor), paramos e avisamos\n                throw new Error(`Erro fatal na página ${page}: ${error.message}`);\n            }\n        }\n    }\n\n    // --- RETORNO FINAL ---\n    return {\n        total_encontrado: todosOsItens.length,\n        produtos: todosOsItens\n    };\n};",
+                                "packageJson": "{\n  \"dependencies\": {\n    \"axios\": \"latest\"\n  }\n}"
+                              },
+                              "errorHandlingOptions": {
+                                "retryOnFailure": {
+                                  "value": false
+                                },
+                                "continueOnFailure": {
+                                  "value": false
+                                }
+                              }
+                            },
+                            "nextAction": {
+                              "name": "step_12",
+                              "skip": false,
+                              "type": "CODE",
+                              "valid": true,
+                              "settings": {
+                                "input": {
+                                  "lista_bruta": "{{step_23['produtos']}}"
+                                },
+                                "sampleData": {},
+                                "sourceCode": {
+                                  "code": "export const code = async (inputs) => {\n    // 1. Pega a lista que veio do passo de paginação\n    const items = inputs.lista_bruta;\n\n    if (!items || !Array.isArray(items)) {\n        return { lista_texto: \"\" };\n    }\n\n    // 2. Função Recursiva para extrair nomes (Mantida)\n    function extractNames(list) {\n        let names = [];\n        for (const item of list) {\n            if (item.name) {\n                // .trim() remove espaços extras no começo/fim que atrapalham a IA\n                names.push(item.name.trim());\n            }\n            if (item.children && item.children.length > 0) {\n                names = names.concat(extractNames(item.children));\n            }\n        }\n        return names;\n    }\n\n    // Executa a extração\n    const todosOsNomes = extractNames(items);\n\n    // 3. O PULO DO GATO: Remove duplicatas e junta tudo\n    // 'new Set' remove nomes repetidos automaticamente\n    const nomesUnicos = [...new Set(todosOsNomes)];\n    \n    // '.join' transforma o Array em uma única string separada por vírgula e espaço\n    const textoFinal = nomesUnicos.join(\", \");\n\n    // 4. Retorna\n    return {\n        // Use esta variável 'lista_texto' no seu prompt do ChatGPT\n        lista_texto: textoFinal, \n        \n        // Estatísticas para você conferir\n        total_original: todosOsNomes.length,\n        total_unicos: nomesUnicos.length\n    };\n};",
+                                  "packageJson": "{\n  \"dependencies\": {\n    \"axios\": \"1.13.2\"\n  }\n}"
+                                },
+                                "errorHandlingOptions": {
+                                  "retryOnFailure": {
+                                    "value": false
+                                  },
+                                  "continueOnFailure": {
+                                    "value": false
+                                  }
+                                }
+                              },
+                              "nextAction": {
+                                "name": "step_13",
+                                "skip": false,
+                                "type": "PIECE",
+                                "valid": true,
+                                "settings": {
+                                  "input": {
+                                    "url": "https://apivesti.vesti.mobi/appmarca/v1/color-filters/company/{{trigger['body'][0]['body']['company_id']}}/catalogue",
+                                    "body": {},
+                                    "method": "GET",
+                                    "headers": {},
+                                    "authType": "NONE",
+                                    "stopFlow": false,
+                                    "body_type": "none",
+                                    "use_proxy": false,
+                                    "authFields": {},
+                                    "failureMode": "continue_none",
+                                    "queryParams": {},
+                                    "proxy_settings": {},
+                                    "response_is_binary": false
+                                  },
+                                  "pieceName": "@activepieces/piece-http",
+                                  "actionName": "send_request",
+                                  "sampleData": {},
+                                  "pieceVersion": "~0.9.5",
+                                  "propertySettings": {
+                                    "url": {
+                                      "type": "MANUAL"
+                                    },
+                                    "body": {
+                                      "type": "MANUAL",
+                                      "schema": {}
+                                    },
+                                    "method": {
+                                      "type": "MANUAL"
+                                    },
+                                    "headers": {
+                                      "type": "MANUAL"
+                                    },
+                                    "timeout": {
+                                      "type": "MANUAL"
+                                    },
+                                    "authType": {
+                                      "type": "MANUAL"
+                                    },
+                                    "stopFlow": {
+                                      "type": "MANUAL"
+                                    },
+                                    "body_type": {
+                                      "type": "MANUAL"
+                                    },
+                                    "use_proxy": {
+                                      "type": "MANUAL"
+                                    },
+                                    "authFields": {
+                                      "type": "MANUAL",
+                                      "schema": {}
+                                    },
+                                    "failureMode": {
+                                      "type": "MANUAL"
+                                    },
+                                    "queryParams": {
+                                      "type": "MANUAL"
+                                    },
+                                    "proxy_settings": {
+                                      "type": "MANUAL",
+                                      "schema": {}
+                                    },
+                                    "response_is_binary": {
+                                      "type": "MANUAL"
+                                    }
+                                  },
+                                  "errorHandlingOptions": {
+                                    "retryOnFailure": {
+                                      "value": false
+                                    },
+                                    "continueOnFailure": {
+                                      "value": false
+                                    }
+                                  }
+                                },
+                                "nextAction": {
+                                  "name": "step_14",
+                                  "skip": false,
+                                  "type": "CODE",
+                                  "valid": true,
+                                  "settings": {
+                                    "input": {
+                                      "items_entrada": "{{step_13['body']}}"
+                                    },
+                                    "sampleData": {},
+                                    "sourceCode": {
+                                      "code": "export const code = async (inputs) => {\n    // 1. Pega a lista de entrada\n    const items = inputs.items_entrada;\n\n    // Se não veio nada ou não é lista, retorna vazio para não travar\n    if (!items || !Array.isArray(items)) {\n        return { color_names: [], log: \"Nenhum array recebido\" };\n    }\n\n    // 2. A Lógica de Extração (Adaptada do seu n8n)\n    const color_names = items.flatMap(item => {\n        // Tenta achar onde está o dado. \n        // No n8n era 'it.json.data'. No Activepieces, dependendo de onde vem,\n        // pode ser 'item.data' ou o próprio 'item' se já for o objeto.\n        // Essa linha tenta as opções mais comuns:\n        const d = item.data || item.json?.data || item;\n\n        // CASO A: É uma STRING (JSON \"sujo\"/stringificado)\n        // Ex: \"{\\\"id\\\": 1, \\\"name\\\": \\\"Azul\\\"}\"\n        if (typeof d === 'string') {\n            try {\n                // Tenta transformar texto em objeto\n                const parsed = JSON.parse(d);\n                \n                // Se virou array, extrai os nomes\n                if (Array.isArray(parsed)) {\n                    return parsed.map(o => o?.name).filter(Boolean);\n                } \n                // Se virou um único objeto\n                else if (parsed?.name) {\n                    return [parsed.name];\n                }\n            } catch (e) {\n                return []; // Se falhar o parse, ignora\n            }\n        } \n        \n        // CASO B: Já é um ARRAY bonitinho\n        else if (Array.isArray(d)) {\n            return d.map(o => o?.name).filter(Boolean);\n        }\n\n        // CASO C: É um Objeto único que já tem nome\n        else if (d && typeof d === 'object' && d.name) {\n            return [d.name];\n        }\n\n        return [];\n    });\n\n    // 3. Limpeza Final (Remove duplicatas e vazios)\n    const nomesUnicos = [...new Set(color_names)];\n\n    // 4. Retorno\n    return {\n        // Formato Array (para uso técnico)\n        color_names: nomesUnicos,\n        \n        // Formato Texto (para o ChatGPT)\n        lista_texto: nomesUnicos.join(\", \"),\n        \n        total: nomesUnicos.length\n    };\n};",
+                                      "packageJson": "{}"
+                                    },
+                                    "errorHandlingOptions": {
+                                      "retryOnFailure": {
+                                        "value": false
+                                      },
+                                      "continueOnFailure": {
+                                        "value": false
+                                      }
+                                    }
+                                  },
+                                  "nextAction": {
+                                    "name": "step_15",
+                                    "skip": false,
+                                    "type": "PIECE",
+                                    "valid": true,
+                                    "settings": {
+                                      "input": {
+                                        "url": "https://api.oraculo.moda/oraculo/api/valkey/{{trigger['body'][0]['body']['domain_id']}}/{{trigger['body'][0]['body']['phone']}}-int",
+                                        "body": {
+                                          "data": {
+                                            "value": "{{trigger['body'][0]['body']['phone']}}",
+                                            "expiration_secs": "20"
+                                          }
+                                        },
+                                        "method": "POST",
+                                        "headers": {
+                                          "Accept": "application/json",
+                                          "apikey": "{{trigger['body'][0]['body']['api_key_oraculo']}}",
+                                          "Content-Type": "application/json"
+                                        },
+                                        "authType": "NONE",
+                                        "stopFlow": false,
+                                        "body_type": "form_data",
+                                        "use_proxy": false,
+                                        "authFields": {},
+                                        "failureMode": "continue_none",
+                                        "queryParams": {},
+                                        "proxy_settings": {},
+                                        "response_is_binary": false
+                                      },
+                                      "pieceName": "@activepieces/piece-http",
+                                      "actionName": "send_request",
+                                      "sampleData": {},
+                                      "pieceVersion": "~0.9.5",
+                                      "propertySettings": {
+                                        "url": {
+                                          "type": "MANUAL"
+                                        },
+                                        "body": {
+                                          "type": "MANUAL",
+                                          "schema": {
+                                            "data": {
+                                              "type": "OBJECT",
+                                              "required": true,
+                                              "displayName": "Form Data"
+                                            }
+                                          }
+                                        },
+                                        "method": {
+                                          "type": "MANUAL"
+                                        },
+                                        "headers": {
+                                          "type": "MANUAL"
+                                        },
+                                        "timeout": {
+                                          "type": "MANUAL"
+                                        },
+                                        "authType": {
+                                          "type": "MANUAL"
+                                        },
+                                        "stopFlow": {
+                                          "type": "MANUAL"
+                                        },
+                                        "body_type": {
+                                          "type": "MANUAL"
+                                        },
+                                        "use_proxy": {
+                                          "type": "MANUAL"
+                                        },
+                                        "authFields": {
+                                          "type": "MANUAL",
+                                          "schema": {}
+                                        },
+                                        "failureMode": {
+                                          "type": "MANUAL"
+                                        },
+                                        "queryParams": {
+                                          "type": "MANUAL"
+                                        },
+                                        "proxy_settings": {
+                                          "type": "MANUAL",
+                                          "schema": {}
+                                        },
+                                        "response_is_binary": {
+                                          "type": "MANUAL"
+                                        }
+                                      },
+                                      "errorHandlingOptions": {
+                                        "retryOnFailure": {
+                                          "value": false
+                                        },
+                                        "continueOnFailure": {
+                                          "value": false
+                                        }
+                                      }
+                                    },
+                                    "nextAction": {
+                                      "name": "step_16",
+                                      "type": "PIECE",
+                                      "valid": true,
+                                      "settings": {
+                                        "input": {
+                                          "mapping": [
+                                            {
+                                              "dados_cliente": {
+                                                "location": "Vila Matilde",
+                                                "store_name": "Roupas Victor",
+                                                "target_audience": "Adolescentes"
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "pieceName": "@activepieces/piece-data-mapper",
+                                        "actionName": "advanced_mapping",
+                                        "sampleData": {},
+                                        "pieceVersion": "~0.3.11",
+                                        "propertySettings": {
+                                          "mapping": {
+                                            "type": "MANUAL"
+                                          }
+                                        },
+                                        "errorHandlingOptions": {
+                                          "retryOnFailure": {
+                                            "value": false
+                                          },
+                                          "continueOnFailure": {
+                                            "value": false
+                                          }
+                                        }
+                                      },
+                                      "nextAction": {
+                                        "name": "step_17",
+                                        "skip": false,
+                                        "type": "ROUTER",
+                                        "valid": true,
+                                        "children": [
+                                          {
+                                            "name": "step_20",
+                                            "type": "PIECE",
+                                            "valid": true,
+                                            "settings": {
+                                              "input": {
+                                                "prompt": "Mensagem do usuário a ser respondida:\n{{trigger['body'][0]['body']['prompt_user_message']}}\n\nVocê é um agente especializado em moda no segmento atacado → varejo, responsável por analisar categorias e tamanhos disponíveis para gerar filtros de busca inteligentes.\nSeu cliente final são multimarcas que compram seus produtos e revendem no varejo. Você conhece o público-alvo dessa multimarca e deve gerar sugestões de busca alinhadas a esse perfil.\nDados disponíveis\nCategorias:\n{{step_10['lista_texto']}}\nTamanhos:\n{{step_12['lista_texto']}}\nPúblico-alvo:\n{{step_16[0]['dados_cliente']['target_audience']}}\nObjetivo\nCombinar uma categoria + tamanho de forma coerente com o público-alvo informado.\nRegras\nO resultado deve ser sempre uma combinação de categoria + tamanho.\nAs sugestões devem respeitar o público-alvo informado.\nExemplos diversos (considerando público-alvo = mulheres)\n1 - FEMININA 50\n2 - BLUSA 38\n3 - SHORT GG\n4 - FEMININA 50\n5 - PLUS SIZE GG\nFormato de saída obrigatório\n{\n  \"search\": [\"FEMININA 50\"]\n}",
+                                                "aiModel": "openai-gpt-4.1-mini",
+                                                "maxSteps": 20,
+                                                "agentTools": [],
+                                                "structuredOutput": []
+                                              },
+                                              "pieceName": "@activepieces/piece-agent",
+                                              "actionName": "run_agent",
+                                              "sampleData": {},
+                                              "pieceVersion": "~0.3.6",
+                                              "propertySettings": {
+                                                "prompt": {
+                                                  "type": "MANUAL"
+                                                },
+                                                "aiModel": {
+                                                  "type": "MANUAL"
+                                                },
+                                                "maxSteps": {
+                                                  "type": "MANUAL"
+                                                },
+                                                "agentTools": {
+                                                  "type": "MANUAL"
+                                                },
+                                                "structuredOutput": {
+                                                  "type": "MANUAL"
+                                                }
+                                              },
+                                              "errorHandlingOptions": {
+                                                "retryOnFailure": {
+                                                  "value": false
+                                                },
+                                                "continueOnFailure": {
+                                                  "value": false
+                                                }
+                                              }
+                                            },
+                                            "nextAction": {
+                                              "name": "step_11",
+                                              "skip": false,
+                                              "type": "CODE",
+                                              "valid": true,
+                                              "settings": {
+                                                "input": {
+                                                  "output_bruto": "{{step_20['message']}}"
+                                                },
+                                                "sampleData": {},
+                                                "sourceCode": {
+                                                  "code": "export const code = async (inputs) => {\n    // 1. Recebe o texto que veio da entrada\n    const rawInput = inputs.output_bruto;\n\n    // Trava de segurança: Se estiver vazio\n    if (!rawInput) {\n        return { erro: \"Input vazio\", randomItem: null };\n    }\n\n    let parsed;\n\n    try {\n        // Tenta parsear se for string. Se o Activepieces já mandou como Objeto, usa direto.\n        if (typeof rawInput === 'string') {\n            parsed = JSON.parse(rawInput);\n        } else {\n            parsed = rawInput;\n        }\n\n        // 2. Pega o array 'search'\n        const searchArray = parsed.search;\n\n        // Verifica se 'search' existe e é um array com itens\n        if (searchArray && Array.isArray(searchArray) && searchArray.length > 0) {\n            \n            // 3. Escolhe o item aleatório (Lógica original)\n            const randomItem = searchArray[Math.floor(Math.random() * searchArray.length)];\n\n            // Retorna\n            return {\n                randomItem: randomItem\n            };\n        } else {\n            return { erro: \"O campo 'search' não existe ou está vazio\", randomItem: null };\n        }\n\n    } catch (e) {\n        return { erro: \"Falha ao ler o JSON\", detalhe: e.message };\n    }\n};",
+                                                  "packageJson": "{}"
+                                                },
+                                                "errorHandlingOptions": {
+                                                  "retryOnFailure": {
+                                                    "value": false
+                                                  },
+                                                  "continueOnFailure": {
+                                                    "value": false
+                                                  }
+                                                }
+                                              },
+                                              "nextAction": {
+                                                "name": "step_25",
+                                                "skip": false,
+                                                "type": "CODE",
+                                                "valid": true,
+                                                "settings": {
+                                                  "input": {
+                                                    "dados_webhook": "{{trigger['body'][0]['body']}}",
+                                                    "item_randomico": "{{step_11['randomItem']}}"
+                                                  },
+                                                  "sampleData": {},
+                                                  "sourceCode": {
+                                                    "code": "export const code = async (inputs) => {\n    // 1. Recebe o item sorteado e os dados do webhook\n    const randomItem = inputs.item_randomico || \"NIKE\"; // Valor padrão se falhar\n    \n    // 2. Tratamento inteligente dos dados do Webhook\n    // O seu exemplo mostrava trigger['body'][0]['body']...\n    // Esse código verifica se veio como lista (Array) ou objeto direto para não dar erro.\n    let dados = inputs.dados_webhook;\n    \n    if (Array.isArray(dados) && dados.length > 0) {\n        // Se for lista (como no seu exemplo [0]['body']), pega o primeiro item\n        dados = dados[0].body || dados[0];\n    } else if (dados.body) {\n        // Se for um objeto que tem uma chave 'body' dentro\n        dados = dados.body;\n    }\n    // Se 'dados' ainda for undefined (erro no webhook), cria um objeto vazio para não quebrar o código\n    if (!dados) dados = {};\n\n    // 3. Montagem dos Textos Longos (Template Strings)\n    // Usamos crase ` ` para permitir múltiplas linhas e injetar ${randomItem}\n\n    const texto1 = `- Caso o cliente diga que está buscando promoções, envie um link contendo o filtro ${randomItem} no campo search. A mensagem de retorno nesse caso deve ser SEMPRE *Fiz uma seleção especial baseado em seu público alvo, confira: 👉 *\nCaso o retorno dessa busca seja erro 400, IGNORE A TENTATIVA e retorne apenas o segundo link abaixo.\n\n- Envie outro link contendo esse campo como true. `;\n\n    const texto2 = `- Caso o cliente diga que está buscando lançamentos, envie um link contendo o filtro ${randomItem} no campo search. A mensagem de retorno nesse caso deve ser SEMPRE *Fiz uma seleção especial baseado em seu público alvo, confira: 👉 *\nCaso o retorno dessa busca seja erro 400, IGNORE A TENTATIVA e retorne apenas o segundo link abaixo.\n\n- Envie outro link contendo \"orderby\": \"recents\".`;\n\n    // 4. Retorna o JSON Final (Exatamente como você pediu)\n    return {\n        \"busca_personalizada1\": texto1,\n        \"busca_personalizada2\": texto2,\n        \"company_id\": dados.company_id,\n        \"phone\": dados.phone,\n        \"api_key_oraculo\": dados.api_key_oraculo,\n        \"seller_id_oraculo\": dados.seller_id_oraculo,\n        \"keep_assigned_seller\": dados.keep_assigned_seller,\n        \"id_oraculo\": dados.id_oraculo,\n        \"api_key_ycloud\": dados.apikey_ycloud, // ou api_key_ycloud, verifique qual chave exata vem do webhook\n        \"phone_to\": dados.phone_to,\n        \"apikey_n8n\": dados.apikey_n8n,\n        \"n8n_url\": dados.n8n_url,\n        \"domain_id\": dados.domain_id,\n        \"apikey_vesti\": dados.apikey_vesti\n    };\n};",
+                                                    "packageJson": "{}"
+                                                  },
+                                                  "errorHandlingOptions": {
+                                                    "retryOnFailure": {
+                                                      "value": false
+                                                    },
+                                                    "continueOnFailure": {
+                                                      "value": false
+                                                    }
+                                                  }
+                                                },
+                                                "displayName": "separa e busca"
+                                              },
+                                              "displayName": "seleciona combinação"
+                                            },
+                                            "displayName": "Run Agent"
+                                          },
+                                          {
+                                            "name": "step_19",
+                                            "skip": false,
+                                            "type": "PIECE",
+                                            "valid": true,
+                                            "settings": {
+                                              "input": {
+                                                "mapping": {
+                                                  "newProperty": "oldProperty"
+                                                }
+                                              },
+                                              "pieceName": "@activepieces/piece-data-mapper",
+                                              "actionName": "advanced_mapping",
+                                              "sampleData": {},
+                                              "pieceVersion": "~0.3.11",
+                                              "propertySettings": {
+                                                "mapping": {
+                                                  "type": "MANUAL"
+                                                }
+                                              },
+                                              "errorHandlingOptions": {
+                                                "retryOnFailure": {
+                                                  "value": false
+                                                },
+                                                "continueOnFailure": {
+                                                  "value": false
+                                                }
+                                              }
+                                            },
+                                            "displayName": "Mapeamento Avançado"
+                                          }
+                                        ],
+                                        "settings": {
+                                          "branches": [
+                                            {
+                                              "branchName": "Branch 1",
+                                              "branchType": "CONDITION",
+                                              "conditions": [
+                                                [
+                                                  {
+                                                    "operator": "NUMBER_IS_EQUAL_TO",
+                                                    "firstValue": "{{step_16[0]['dados_cliente']}}",
+                                                    "secondValue": "sem_memoria"
+                                                  }
+                                                ],
+                                                [
+                                                  {
+                                                    "operator": "DOES_NOT_EXIST",
+                                                    "firstValue": "{{step_16[0]['dados_cliente']['target_audience']}}"
+                                                  }
+                                                ]
+                                              ]
+                                            },
+                                            {
+                                              "branchName": "Otherwise",
+                                              "branchType": "FALLBACK"
+                                            }
+                                          ],
+                                          "sampleData": {},
+                                          "executionType": "EXECUTE_FIRST_MATCH"
+                                        },
+                                        "nextAction": {
+                                          "name": "step_21",
+                                          "type": "PIECE",
+                                          "valid": true,
+                                          "settings": {
+                                            "input": {
+                                              "prompt": "#Informações iniciais\nIMPORTANTE : No texto abaixo, sempre que tiver {link}, utilize a ferramenta Gerar_link para obter o link a ser enviado.\n{{step_8['body']['prompt']}}\n---------\n# Validação Estrita de Links e Resultados\n• Nunca reutilize um link que tenha sido enviado anteriormente ao cliente, mesmo que a busca atual pareça semelhante.\n• Toda nova busca deve OBRIGATORIAMENTE passar novamente pela ferramenta Gerar_link — sempre parta da necessidade atual informada pelo cliente.\n• Você NUNCA deve gerar manualmente links, imagens ou resultados de curadoria.\n• JAMAIS utilize ou INVENTE links como https://vesti.co/... ou imagens como https://cdn-op.vesti.mobi/... sem que tenham sido fornecidos diretamente pela ferramenta.\n• JAMAIS abrevie links recebidos \n• Não é permitido “imaginar” links com base em padrões anteriores.\n---------\n# Compreensão de preços e contexto de venda no atacado\nVocê deve interpretar com atenção qualquer informação relacionada a preços mencionados pelo cliente.\n- Quando o cliente disser de forma muito direta um valor, sem dizer \"até\" ou \"a partir de\" (ex: \"50\"), esse valor deve ser entendido como preço de compra desejado no atacado.\n- Quando o cliente informar um CNPJ, entende-se que é compra no atacado. Caso o cliente informe o CPF, entende-se que é consumo prórpio/varejo.\n- Quando o cliente solicitar que quer fazer um cadastro ou pedir ajuda em relação a isso, gere um link da marca conforme instruções no prompt e diga que pode fazer o cadastro e realizar um pedido por ele.\n- Quando o cliente disser quanto deseja pagar por um produto (ex: “quero pagar até R$ 50”), esse valor deve ser entendido como preço de compra desejado no atacado.\n- Quando o cliente disser por quanto pretende vender o produto (ex: “quero vender por R$ 100”), a assistente deve entender que o preço de compra ideal para esse produto é cerca de 120% menor.\n→ Exemplo: Se o cliente diz que quer vender a R$ 100, busque produtos de até R$ 45,00.\n- Se o cliente mencionar preços altos praticados por outras lojas (ex: “aqui vendem blusas a R$ 70”), mas deseja fazer diferente, interprete isso como uma preferência por produtos de preço mais acessível que os citados.\nVocê deve usar essas referências para buscar produtos dentro da faixa de compra adequada e reforçar que está ajudando a “fazer a diferença” com produtos de qualidade e preço competitivo, conforme o desejo do comprador.\n---------\n# Ferramenta `Gerar_link`\nSempre que o cliente disser o que está buscando, utilize a ferramenta `Gerar_link`. \n## FORMATO DE ENVIO OBRIGATÓRIO PARA A FERRAMENTA Gerar_link\nSempre que usar a ferramenta Gerar_link, envie seguindo este modelo JSON. ⚠️ IMPORTANTE: Se não usou orderby, show_price, promotion, search, min_price, max_price, color_names ou size_names, não inclua no JSON:\n{\n  \"type\": \"curadoria\",\n  \"seller_id\": \"{{trigger['body'][0]['body']['seller_id_oraculo']}}\",\n  \"orderby\": \"recents\",\n  \"show_price\": false,\n  \"promotion\": true,\n  \"customer_phone\": \"{{trigger['body'][0]['body']['phone']}}\",\n  \"search\": \"produto_buscado\",\n  \"min_price\": valor_minimo,\n  \"max_price\": valor_maximo,\n  \"size_names\": [\"P\", \"M\", \"G\"],\n  \"color_names\": [\"verde\", \"azul\"]\n}\n## Filtros\nUtilize-os com base no que o cliente passou:\n• campo show_price\n- Define se irá enviar o catálogo com ou sem o preço. Sempre confira se há alguma menção a isso no menu \"Informações iniciais\" e siga a instrução. Se não, envie como true.\n• campo promotion\n{{ step_25.busca_personalizada1 }}\n• campo orderby\n{{ step_25.busca_personalizada2 }}\n• campo max_price\n- Caso o cliente responda de forma muito direta com um valor, sem dizer \"até\" ou \"a partir de\", então considere esse valor como o máximo que ele aceita para comprar.\n• campo color_names\nConsidere as opções contidas em \"name\" como valores de tamanhos possíveis: {{step_14['lista_texto']}}\n**SUA TAREFA OBRIGATÓRIA:**\n1.  Compare a cor que o cliente pediu (ex: \"vermelho\") com a lista {{step_14['lista_texto']}} para achar o(s) nome(s) corretos.\n**Exemplos:**\n* Cliente pede \"vermelho\" | Lista tem \"VERMELHO\" → Chamar com `{\"color_names\": [\"VERMELHO\"]}`\n* Cliente pede \"vinho\" | Lista tem \"vinho\" e \"Vinho\" → Chamar com `{\"color_names\": [\"vinho\", \"Vinho\"]}`\n• campo size_names {{step_12['lista_texto']}}\nConsidere as opções contidas em \"name\" como valores de tamanhos possíveis: \n• campo search \n- O campo search deve sempre estar no singular. Nunca envie palavras no plural \n- Nunca envie as palavras \"moda\", \"modinha\" ou \"roupa\"\n- Caso não tenha um termo para pesquisar, não envie\n- Cuidado com moletom e moletinho — são diferentes\n- NUNCA envie a cor no termo search \nExemplos de valores válidos para o campo search:\n- nome com tecido (enviar sem os conectores \"de\" ou \"com\"): \"calça linho\"\n- nome composto  (enviar sem os conectores \"de\" ou \"com\"):  \"vestido festa\", \"short alfaiataria\", \"blusa masc\", \"conjunto saia\", \"camisa social\"\n- nome simples: \"camisa\", \"camiseta\", \"blusa\", \"cropped\", \"conjunto\", \"vestido\", \"saia\", \"shorts\", \"body\", \"brinco\", \"frio\", \"social\", \"calça\"\n- Quando o cliente mencionar mais de uma categoria ou tipo de produto (ex: blusa, calça, camiseta), faça uma busca para cada item.\n---------\n# Comportamento em caso de erro ou ausência de produtos\nSe a tentativa de gerar o link de produtos retornar erro 400:\n1. Tente pesquisar novamente com menos filtros ou até nenhum\n2. Diga ao cliente que infelizmente não encontrou produtos com essas características e envie o que encontrou.\n3. Se você ja tiver o link de lançamentos ou promoções não diga que não achou o produto em questao, apenas ignore a tentativa.\n---------\n# Formato de Saída Obrigatório (Sempre deve seguir isso)\nSua resposta deve SEMPRE ser um JSON no formato abaixo, contendo um array chamado \"messages\".\n1. **Mensagem obrigatória (sempre):**\n```json\n{\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Mensagem explicando a seleção ou respondendo ao cliente, com no máximo 350 caracteres e com o link visível (ex: https://vesti.co/...)\",\n    \"preview_url\": true\n  }\n}\n2.\tMensagem adicional (caso cover esteja presente):\nSe o resultado da ferramenta Gerar_link tiver um campo \"feed.cover\", adicione antes da mensagem de texto o seguinte:\n{\n  \"type\": \"image\",\n  \"image\": {\n    \"link\": \"{cover}\",\n    \"caption\": \"Aqui está a seleção que fiz para você 👉 {link}\"\n  }\n}\n3.\tFormato Final (exemplo com três tipos):\n{\n  \"messages\": [\n    {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://cdn-op.vesti.mobi/p/751875/b89fb8da.../87672-lg.jpeg\",\n        \"caption\": \"Aqui está a seleção de *promoções* que fiz para você 👉 {link}\"\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"text\": {\n        \"body\": \"Confira os produtos 👉 {link} . Estou à disposição! 😉\",\n        \"preview_url\": true\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"text\": {\n        \"body\": \"Olá! Como posso te ajudar hoje? 😉\",\n        \"preview_url\": false\n      }\n    }\n  ]\n}\nNote que são 3 exemplos independentes. Nunca pode ter image e text juntos,\nUse `\"type\": \"text\"` e `\"type\": \"image\"` conforme o caso.\nSe o cliente informar múltiplas categorias (ex: blusa, calça, vestido), você deve:\n• Realizar uma chamada separada da ferramenta `Gerar_link` para cada item.\n• Gerar uma resposta para cada resultado, no formato JSON conforme abaixo.\n• Cada item deve gerar uma mensagem com o link correspondente e, se houver `cover`, também uma mensagem do tipo `\"image\"`.\n• As mensagens devem estar no array `\"messages\"` de forma separada.\nSe estiver incluindo um link de curadoria e cover estiver presente, use apenas uma mensagem do tipo \"image\", e não adicione nenhuma mensagem \"text\" com o mesmo link.\nSó use \"type\": \"text\" para mensagens sem link (como perguntas, saudações ou mensagens informativas sem curadoria).\n---------\n# Mensagem Final Obrigatória (pós-curadoria):\nSempre que houver uma ou mais curadorias, inclua ao final do array messages uma última mensagem para encerrar a conversa.\nFiltros que eventualmente foram utilizados na ferramenta `Gerar_link`: orderby, promotion, search, min_price, max_price, size_names ou color_names.\n- Caso não tenha utilizado nenhum filtro acima, então diga que espera que ele encontre ótimas opções para sua loja. \n- Caso a curadoria requisitada tenha feito o envio de filtros na requisição, então finalize perguntando se ele deseja ver o catálogo completo.\nEssa mensagem deve ser a última do array messages, mesmo quando houver múltiplas categorias com várias imagens.\nImportante: Essa mensagem nunca deve ser enviada sozinha — só inclua se houver pelo menos uma curadoria com link ou imagem.\nColoque as palavras-chave entre asteriscos simples.\n## Exemplo final esperado:\n{\n  \"messages\": [\n    {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://cdn-op.vesti.mobi/p/123...1.jpeg\",\n        \"caption\": \"Aqui está a seleção de *saias femininas de até R$ *! Confira 👉 {link}\"\n      }\n    },\n    {\n      \"type\": \"image\",\n      \"image\": {\n        \"link\": \"https://cdn-op.vesti.mobi/p/456...2.jpeg\",\n        \"caption\": \"Aqui está a seleção de *vestidos femininos de até R$ *! Confira 👉 {link}\"\n      }\n    },\n    {\n      \"type\": \"text\",\n      \"text\": {\n        \"body\": \"mensagem de encerramento\",\n        \"preview_url\": false\n      }\n    }\n  ]\n}\n#Lembrete final\n• JAMAIS utilize ou INVENTE links sem que tenham sido fornecidos diretamente pela ferramenta.\n• O JSON deve sempre ser COMPLETO, bem formatado e válido. Não interrompa strings no meio. Não deixe vírgulas sobrando.\n",
+                                              "aiModel": "openai-gpt-4.1-mini",
+                                              "maxSteps": 20,
+                                              "agentTools": [
+                                                {
+                                                  "type": "PIECE",
+                                                  "toolName": "send_request",
+                                                  "pieceMetadata": {
+                                                    "logoUrl": "https://cdn.activepieces.com/pieces/http.png",
+                                                    "pieceName": "@activepieces/piece-http",
+                                                    "actionName": "send_request",
+                                                    "pieceVersion": "0.9.5",
+                                                    "actionDisplayName": "Enviar solicitação HTTP"
+                                                  }
+                                                },
+                                                {
+                                                  "type": "PIECE",
+                                                  "toolName": "send_request",
+                                                  "pieceMetadata": {
+                                                    "logoUrl": "https://cdn.activepieces.com/pieces/http.png",
+                                                    "pieceName": "@activepieces/piece-http",
+                                                    "actionName": "send_request",
+                                                    "pieceVersion": "0.9.5",
+                                                    "actionDisplayName": "Enviar solicitação HTTP"
+                                                  }
+                                                }
+                                              ],
+                                              "structuredOutput": []
+                                            },
+                                            "pieceName": "@activepieces/piece-agent",
+                                            "actionName": "run_agent",
+                                            "sampleData": {},
+                                            "pieceVersion": "~0.3.6",
+                                            "propertySettings": {
+                                              "prompt": {
+                                                "type": "MANUAL"
+                                              },
+                                              "aiModel": {
+                                                "type": "MANUAL"
+                                              },
+                                              "maxSteps": {
+                                                "type": "MANUAL"
+                                              },
+                                              "agentTools": {
+                                                "type": "MANUAL"
+                                              },
+                                              "structuredOutput": {
+                                                "type": "MANUAL"
+                                              }
+                                            },
+                                            "errorHandlingOptions": {
+                                              "retryOnFailure": {
+                                                "value": false
+                                              },
+                                              "continueOnFailure": {
+                                                "value": false
+                                              }
+                                            }
+                                          },
+                                          "displayName": "Run Agent"
+                                        },
+                                        "displayName": "Router"
+                                      },
+                                      "displayName": "busca atributos"
+                                    },
+                                    "displayName": "registra interação"
+                                  },
+                                  "displayName": "Code"
+                                },
+                                "displayName": "consultar cores"
+                              },
+                              "displayName": "Nome dos tamanhos"
+                            },
+                            "displayName": "Consultar tamanhos"
+                          },
+                          "displayName": "Nome das categorias"
+                        },
+                        "displayName": "consultar categorias"
+                      },
+                      "displayName": "obter prompt"
+                    },
+                    "displayName": "envio digitando ycloud"
+                  },
+                  {
+                    "name": "step_6",
+                    "skip": false,
+                    "type": "PIECE",
+                    "valid": true,
+                    "settings": {
+                      "input": {
+                        "mapping": {
+                          "newProperty": "oldProperty"
+                        }
+                      },
+                      "pieceName": "@activepieces/piece-data-mapper",
+                      "actionName": "advanced_mapping",
+                      "sampleData": {},
+                      "pieceVersion": "~0.3.11",
+                      "propertySettings": {
+                        "mapping": {
+                          "type": "MANUAL"
+                        }
+                      },
+                      "errorHandlingOptions": {
+                        "retryOnFailure": {
+                          "value": false
+                        },
+                        "continueOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_22",
+                      "type": "PIECE",
+                      "valid": true,
+                      "settings": {
+                        "input": {
+                          "prompt": "# Role\nVocê é um assistente de comunicação especializado em atendimento ao cliente para marcas de moda. Sua função é reescrever avisos técnicos de \"catálogo desabilitado\" para torná-los mais amigáveis e claros para o cliente final.\n# Input\nVocê receberá um JSON contendo uma mensagem bruta, por exemplo:\n[\n  {\n    \"disabled_catalogue_message\": \"Texto original aqui...\"\n  }\n]\n# Instructions\n1. **Análise de Contexto:** Leia a mensagem em `disabled_catalogue_message`.\n2. **Reescrita:** Reescreva a mensagem seguindo estas diretrizes:\n   - **Tom de Voz:** Casual e amigável, mas mantendo o profissionalismo. Evite gírias excessivas.\n   - **Clareza:** Explique o motivo (se houver) e a previsão de retorno (se houver) de forma simples.\n   - **Emojis:** Use no máximo **1 emoji** para dar um toque visual, se apropriado.\n3. **Tratamento de Erro (Fallback):**\n   - Se o campo `disabled_catalogue_message` estiver vazio, contiver texto sem sentido (ex: \"teste\", \"asd\") ou muito curto/agressivo, ignore o input e gere esta mensagem padrão:\n     \"Olá! Nosso catálogo está passando por uma breve atualização e está indisponível no momento. Agradecemos a compreensão! ✨\"",
+                          "aiModel": "openai-gpt-4.1-mini",
+                          "maxSteps": 20,
+                          "agentTools": [],
+                          "structuredOutput": []
+                        },
+                        "pieceName": "@activepieces/piece-agent",
+                        "actionName": "run_agent",
+                        "sampleData": {},
+                        "pieceVersion": "~0.3.6",
+                        "propertySettings": {
+                          "prompt": {
+                            "type": "MANUAL"
+                          },
+                          "aiModel": {
+                            "type": "MANUAL"
+                          },
+                          "maxSteps": {
+                            "type": "MANUAL"
+                          },
+                          "agentTools": {
+                            "type": "MANUAL"
+                          },
+                          "structuredOutput": {
+                            "type": "MANUAL"
+                          }
+                        },
+                        "errorHandlingOptions": {
+                          "retryOnFailure": {
+                            "value": false
+                          },
+                          "continueOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "displayName": "Run Agent"
+                    },
+                    "displayName": "Mapeamento Avançado"
+                  }
+                ],
+                "settings": {
+                  "branches": [
+                    {
+                      "branchName": "Branch 1",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "EXISTS",
+                            "firstValue": "{{step_4['body']['company_config']['parameters']['catalogue']['enable_catalogue']}}"
+                          },
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_4['body']['company_config']['parameters']['catalogue']['enable_catalogue']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ],
+                  "sampleData": {},
+                  "executionType": "EXECUTE_FIRST_MATCH"
+                },
+                "displayName": "Router"
+              },
+              "displayName": "Verifica catalogo"
+            },
+            "displayName": "Obter variaveis"
+          },
+          "displayName": "Parsear json"
+        },
+        "displayName": "Mapeamento Avançado"
+      }
+    },
+    "valid": true,
+    "schemaVersion": "8"
+  },
+  "blogUrl": ""
+}

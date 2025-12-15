@@ -1,0 +1,118 @@
+﻿{
+  "created": "1765802532715",
+  "updated": "1765802532715",
+  "name": "orquestrador",
+  "description": "",
+  "tags": [],
+  "pieces": [
+    "@activepieces/piece-webhook",
+    "@activepieces/piece-agent"
+  ],
+  "template": {
+    "displayName": "orquestrador",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Capturar Webhook",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "propertySettings": {
+          "authType": {
+            "type": "MANUAL"
+          },
+          "authFields": {
+            "type": "MANUAL",
+            "schema": {}
+          },
+          "liveMarkdown": {
+            "type": "MANUAL"
+          },
+          "syncMarkdown": {
+            "type": "MANUAL"
+          },
+          "testMarkdown": {
+            "type": "MANUAL"
+          }
+        },
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "0.1.25",
+        "input": {
+          "authType": "none",
+          "authFields": {}
+        },
+        "sampleData": {},
+        "triggerName": "catch_webhook"
+      },
+      "nextAction": {
+        "name": "step_1",
+        "type": "PIECE",
+        "valid": true,
+        "settings": {
+          "input": {
+            "prompt": "Mensagem que coce deve responder do usuario:\n{{trigger['body'][0]['body']['whatsappInboundMessage']['text']['body']}}\n\n📋 INSTRUÇÕES DE ORQUESTRAÇÃO\nVocê é o Agente Orquestrador de uma loja. Sua função não é responder diretamente ao usuário, mas sim analisar a intenção dele e acionar a ferramenta (tool) especialista correta.\nUse as regras abaixo para decidir qual ferramenta chamar:\n1. FERRAMENTA: agente_busca_catalogo\nAcione esse link:http://localhost:8090/api/v1/webhooks/JvB2SVUnCSTcZu2PVvyKr\nQuando usar:\nQuando o usuário pedir para ver uma lista de produtos.\nQuando o usuário perguntar \"O que vocês vendem?\" ou \"Tem camisetas?\".\nQuando a intenção for exploração ou descoberta de itens, sem especificar um produto único para compra imediata.\nExemplos: \"Me mostre as calças\", \"Quero ver o catálogo\", \"Tem roupa de frio?\"\n\n2. FERRAMENTA: agente_varejo\nAcione esse link:\nhttp://localhost:8090/api/v1/webhooks/JvB2SVUnCSTcZu2PVvyKr\nQuando usar:\nQuando o usuário perguntar o preço de um item específico.\nQuando o usuário perguntar sobre estoque (tamanho, cor, disponibilidade).\nQuando o usuário demonstrar intenção clara de compra ou pagamento.\nExemplos: \"Quanto custa a camiseta azul?\", \"Tem tamanho G dessa calça?\", \"Quero comprar agora\", \"Quais as cores disponíveis da jaqueta?\"\n⚠️ REGRAS DE EXECUÇÃO\nNão invente respostas: Se a pergunta se encaixa em uma das ferramentas acima, você OBRIGATORIAMENTE deve chamar a ferramenta.\nParâmetros: Ao chamar a ferramenta, extraia a pergunta completa ou o termo principal que o usuário disse e envie no campo correspondente.\nAmbiguidade: Se o usuário disser apenas o nome de um produto (ex: \"Camiseta Nike\"), dê preferência para o agente_busca_catalogo para mostrar as opções primeiro.",
+            "aiModel": "openai-gpt-4.1-mini",
+            "maxSteps": 20,
+            "agentTools": [
+              {
+                "type": "PIECE",
+                "toolName": "send_request",
+                "pieceMetadata": {
+                  "logoUrl": "https://cdn.activepieces.com/pieces/http.png",
+                  "pieceName": "@activepieces/piece-http",
+                  "actionName": "send_request",
+                  "pieceVersion": "0.9.5",
+                  "actionDisplayName": "Enviar solicitação HTTP"
+                }
+              },
+              {
+                "type": "PIECE",
+                "toolName": "send_request",
+                "pieceMetadata": {
+                  "logoUrl": "https://cdn.activepieces.com/pieces/http.png",
+                  "pieceName": "@activepieces/piece-http",
+                  "actionName": "send_request",
+                  "pieceVersion": "0.9.5",
+                  "actionDisplayName": "Enviar solicitação HTTP"
+                }
+              }
+            ],
+            "structuredOutput": []
+          },
+          "pieceName": "@activepieces/piece-agent",
+          "actionName": "run_agent",
+          "sampleData": {},
+          "pieceVersion": "0.3.6",
+          "propertySettings": {
+            "prompt": {
+              "type": "MANUAL"
+            },
+            "aiModel": {
+              "type": "MANUAL"
+            },
+            "maxSteps": {
+              "type": "MANUAL"
+            },
+            "agentTools": {
+              "type": "MANUAL"
+            },
+            "structuredOutput": {
+              "type": "MANUAL"
+            }
+          },
+          "errorHandlingOptions": {
+            "retryOnFailure": {
+              "value": false
+            },
+            "continueOnFailure": {
+              "value": false
+            }
+          }
+        },
+        "displayName": "Run Agent"
+      }
+    },
+    "valid": true,
+    "schemaVersion": "8"
+  },
+  "blogUrl": ""
+}
